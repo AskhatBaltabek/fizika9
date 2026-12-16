@@ -1,0 +1,173 @@
+/* Оқушының жеке кабинеті */
+.cab-page { background: linear-gradient(160deg, #eef3ff 0%, #f4f6fd 45%, #eefaf8 100%); }
+.cab { max-width: 1180px; margin: 0 auto; padding: 28px 20px 56px; }
+.cab-card { background: #fff; border-radius: 22px; box-shadow: 0 8px 28px rgba(40, 60, 120, .08); padding: 20px 22px; border: 1px solid #eef1f8; }
+.cab-card h2 { margin: 0; font-size: 18px; color: var(--navy); }
+.cc-head { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+.cc-head > div { flex: 1; }
+.cc-head h2 + .more, .cc-head .more { margin-left: auto; }
+.cc-ic { width: 40px; height: 40px; flex: none; border-radius: 12px; background: #eef3ff; display: grid; place-items: center; font-size: 20px; }
+.cc-ic.bolt { background: linear-gradient(135deg, #8b7cf6, #6366f1); color: #fff; }
+.cc-ic.fire { background: #fff1e6; }
+.cc-sub { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+.more { background: none; border: 0; color: #4f6bed; font-weight: 700; font-size: 14px; text-decoration: none; white-space: nowrap; padding: 6px 0; }
+.more:hover { text-decoration: underline; }
+.empty-note { margin: 0; color: var(--muted); }
+.bar { height: 8px; background: #e7ebf5; border-radius: 6px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: linear-gradient(90deg, #4f8cf7, #1aa39a); border-radius: 6px; }
+
+/* Сәлемдесу */
+.cab-hero { position: relative; display: flex; align-items: center; gap: 20px; padding: 10px 4px 24px; }
+.cab-ava { width: 88px; height: 88px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 800 32px/1 'Montserrat', sans-serif; color: #fff;
+  background: linear-gradient(135deg, #6a8df5, #1aa39a); box-shadow: 0 0 0 5px #fff, 0 10px 24px rgba(40, 60, 120, .18); }
+.cab-ava.emoji { font-size: 44px; background: #fff; }
+.cab-hello h1 { margin: 0; font-size: clamp(26px, 3.6vw, 38px); color: var(--navy); }
+.cab-hello p { margin: 6px 0 0; color: var(--muted); font-size: 16px; font-weight: 600; }
+.cab-deco { margin-left: auto; width: 120px; height: 120px; opacity: .55; }
+.cab-deco svg { width: 100%; height: 100%; }
+.cab-gear { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #fff; box-shadow: 0 6px 18px rgba(40, 60, 120, .12); font-size: 22px; color: var(--navy); align-self: flex-start; }
+.cab-gear:hover { transform: rotate(30deg); transition: .3s; }
+
+.cab-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.cab-col { display: grid; gap: 18px; }
+
+/* Ағымдағы тапсырма */
+.current { background: linear-gradient(135deg, #ffffff 0%, #f3f5ff 100%); }
+.cur-body { display: grid; grid-template-columns: 150px 1fr auto; gap: 18px; align-items: center; background: #eef2ff; border-radius: 18px; padding: 14px; }
+.cur-img { width: 150px; height: 100px; object-fit: cover; border-radius: 12px; background: #fff; border: 1px solid #dfe5f5; }
+.cur-img.ic { display: grid; place-items: center; }
+.cur-img.ic svg { width: 64px; height: 64px; }
+.cur-topic { font-size: 13px; color: #4f6bed; font-weight: 700; }
+.cur-info h3 { margin: 4px 0 6px; font-size: 18px; color: var(--text); }
+.cur-meta { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+.bar-label { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+.cur-go { background: #4f6bed; border-radius: 14px; padding: 14px 22px; white-space: nowrap; }
+.cur-go:hover { background: #3f59d8; }
+
+/* Тарих */
+.hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.hist li.extra { display: none; }
+.hist.all li.extra { display: block; }
+.hist a { display: grid; grid-template-columns: 110px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; text-decoration: none; background: #f7f9fd; }
+.hist a:hover { background: #eef3ff; }
+.h-date { font-size: 13px; color: var(--muted); }
+.h-title { font-weight: 600; font-size: 14.5px; color: var(--text); display: grid; }
+.h-title small { font-weight: 400; color: var(--muted); font-size: 12.5px; }
+.h-score { font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 10px; background: #e7ebf5; color: var(--muted); }
+.h-score.ok { background: #dcf5e6; color: #13804a; } .h-score.part { background: #fff1de; color: #b25e00; } .h-score.no { background: #fde6e6; color: #b42323; }
+
+/* Нәтижелер */
+.res-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.res-list a { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; text-decoration: none; border: 1px solid #edf0f7; }
+.res-list a:hover { border-color: #b9c8f5; background: #f8faff; }
+.res-list li.untouched { opacity: .6; }
+.r-ic svg { width: 40px; height: 40px; }
+.r-main { display: grid; gap: 7px; }
+.r-main b { font-size: 14.5px; color: var(--text); }
+.r-num { text-align: right; display: grid; }
+.r-num b { font-size: 15px; color: var(--navy); }
+.r-num small { font-size: 12px; color: var(--muted); }
+
+/* Іздеу */
+.cab-search { display: flex; gap: 8px; margin-bottom: 12px; }
+.cab-search input { flex: 1; border: 1.5px solid #dfe5f5; border-radius: 12px; padding: 11px 14px; font: inherit; background: #fff; color: var(--text); }
+.cab-search input:focus { outline: none; border-color: #4f6bed; }
+.cab-search .btn { background: #4f6bed; border-radius: 12px; }
+.search-card .chips { margin: 0; }
+.search-card .chip { text-decoration: none; background: #eef2ff; border-color: #eef2ff; color: #33449a; }
+.search-card .chip:hover { background: #dfe6ff; }
+
+/* Жалпы үлгерім */
+.ov-row { display: flex; align-items: center; justify-content: space-between; }
+.big { font: 800 52px/1 'Montserrat', sans-serif; color: var(--navy); }
+.trophy { font-size: 64px; filter: drop-shadow(0 6px 10px rgba(240, 170, 30, .35)); }
+.big-bar { height: 12px; margin: 14px 0; }
+.ov-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ov-stats div { background: #f5f7fd; border-radius: 12px; padding: 10px 12px; display: grid; }
+.ov-stats b { font-size: 18px; color: var(--navy); }
+.ov-stats span { font-size: 12.5px; color: var(--muted); }
+
+/* Күндік режим */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; margin-bottom: 14px; }
+.wd { display: grid; justify-items: center; gap: 6px; }
+.wd .dot { width: 30px; height: 30px; border-radius: 50%; background: #e7ebf5; display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 800; }
+.wd.on .dot { background: linear-gradient(135deg, #ff9a3c, #ff5f3c); box-shadow: 0 4px 10px rgba(255, 110, 60, .35); }
+.wd.today { color: var(--navy); }
+.wd.today .dot { outline: 2.5px solid #4f6bed; outline-offset: 2px; }
+.wd.future .dot { background: #f1f3f9; }
+.tip { background: #eef3ff; border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #33449a; }
+
+/* Мақсат */
+.stepper { display: flex; align-items: center; gap: 6px; background: #f3f5fb; border-radius: 12px; padding: 4px; }
+.stepper button { width: 30px; height: 30px; border: 0; border-radius: 9px; background: #fff; font-size: 18px; font-weight: 800; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.stepper b { min-width: 20px; text-align: center; color: var(--navy); }
+.goal-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
+.goal-row .bar { height: 12px; }
+.goal-row b { color: var(--navy); }
+.flag { font-size: 22px; }
+.goal-note { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+
+/* Кіру / тіркелу */
+.auth-wrap { display: grid; grid-template-columns: 1fr minmax(320px, 440px); gap: 30px; align-items: center; min-height: calc(100vh - 220px); }
+.auth-hero h1 { font-size: clamp(30px, 4vw, 44px); color: var(--navy); margin: 8px 0 10px; text-transform: uppercase; }
+.auth-hero p { font-size: 17px; color: var(--muted); max-width: 480px; margin: 0 0 16px; }
+.auth-hero ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 16px; font-weight: 600; color: var(--navy); }
+.auth-atom { width: 90px; height: 90px; }
+.auth-atom svg { width: 100%; height: 100%; }
+.auth-card form { display: grid; gap: 12px; }
+.auth-card label, .modal label { display: grid; gap: 5px; font-size: 13px; font-weight: 700; color: var(--navy); }
+.auth-card input, .modal input { border: 1.5px solid #dfe5f5; border-radius: 12px; padding: 11px 13px; font: inherit; font-size: 15px; font-weight: 400; color: var(--text); background: #fff; }
+.auth-card input:focus, .modal input:focus { outline: none; border-color: #4f6bed; }
+.auth-card .btn, .modal .btn-primary { justify-content: center; border: 0; background: #4f6bed; border-radius: 12px; }
+.hint { font-weight: 400; color: var(--muted); }
+.hint-text { margin: 0; font-size: 13px; color: var(--muted); }
+.msg { font-size: 14px; font-weight: 600; min-height: 1em; }
+.msg.err { color: var(--bad); }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1f4fb; border-radius: 14px; padding: 4px; margin-bottom: 16px; }
+.tabs button { border: 0; background: none; padding: 10px; border-radius: 11px; font-weight: 700; color: var(--muted); }
+.tabs button.on { background: #fff; color: var(--navy); box-shadow: 0 2px 8px rgba(40, 60, 120, .1); }
+
+/* Баптаулар терезесі */
+.modal-bg { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); display: grid; place-items: center; z-index: 60; padding: 16px; }
+.modal { width: 100%; max-width: 460px; max-height: calc(100vh - 32px); overflow: auto; }
+.modal form { display: grid; gap: 12px; }
+.modal .x { margin-left: auto; border: 0; background: #f1f4fb; width: 34px; height: 34px; border-radius: 50%; font-size: 15px; color: var(--muted); }
+.modal .lbl { font-size: 13px; font-weight: 700; color: var(--navy); }
+.avatars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.avatars button { aspect-ratio: 1; border: 2px solid #e7ebf5; background: #fff; border-radius: 12px; font-size: 22px; padding: 0; }
+.avatars button.on { border-color: #4f6bed; background: #eef2ff; }
+.avatars .ini { font: 800 14px 'Montserrat', sans-serif; color: var(--navy); }
+.pw summary { cursor: pointer; font-weight: 700; color: #4f6bed; font-size: 14px; margin-bottom: 8px; }
+.pw label { margin-top: 8px; }
+.modal-btns { display: flex; justify-content: space-between; gap: 10px; }
+.modal-btns .btn { flex: 1; justify-content: center; }
+.modal .btn-ghost { border: 1.5px solid #dfe5f5; color: var(--bad); background: #fff; }
+.cab-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 12px 20px; border-radius: 12px; font-weight: 600; z-index: 70; }
+
+@media (max-width: 960px) {
+  .cab-grid, .auth-wrap { grid-template-columns: minmax(0, 1fr); }
+  .cab-deco { display: none; }
+  .cab-gear { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .cab { padding: 18px 14px 40px; }
+  .cab-hero { gap: 14px; padding-bottom: 16px; }
+  .cab-ava { width: 64px; height: 64px; font-size: 24px; }
+  .cab-ava.emoji { font-size: 32px; }
+  .cur-body { grid-template-columns: 1fr; }
+  .cur-img { width: 100%; height: 140px; }
+  .cur-go { justify-content: center; }
+  .hist a { grid-template-columns: 1fr auto; }
+  .h-date { grid-column: 1 / -1; }
+  .cab-card { padding: 16px; border-radius: 18px; }
+  .big { font-size: 42px; }
+  .trophy { font-size: 48px; }
+}
+.cab-col, .cab-card { min-width: 0; }
+@media (max-width: 640px) {
+  .cc-head { flex-wrap: wrap; }
+  .cc-head .more { margin-left: 52px; padding: 0; }
+  .week { gap: 2px; }
+  .wd .dot { width: 28px; height: 28px; }
+}
+.goal .cc-head > div { min-width: 150px; }

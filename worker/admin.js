@@ -1,5 +1,5 @@
 // Мұғалім кабинетінің API-і: тақырыптар, бөлімдер, есептер, суреттер, мұғалімдер тізімі.
-import { normEmail, newInviteCode, inviteHash, inviteExpiry } from './auth.js';
+import { normEmail, newInviteCode, inviteHash, inviteExpiry, hashPassword } from './auth.js';
 
 const MAX_IMAGE = 5 * 1024 * 1024;
 const str = (v, max = 20000) => String(v ?? '').slice(0, max);
@@ -100,6 +100,65 @@ export async function handleAdmin(path, request, env, body, json, me) {
     const email = normEmail(body.email);
     if (email === me) return json({ error: 'self', message: 'Өзіңізді өшіре алмайсыз.' }, 400);
     await DB.prepare('delete from teachers where email = ?').bind(email).run();
+    return json({ ok: true });
+  }
+
+  // ---------- Сыныптар мен оқушылар ----------
+  if (path === '/api/admin/classes') {
+    const { results } = await DB.prepare(`select c.id, c.name, c.code, c.created_at,
+      (select count(*) from students s where s.class_id = c.id) as students from classes c order by c.name`).all();
+    return json({ classes: results });
+  }
+
+  if (path === '/api/admin/classes/create') {
+    const name = str(body.name, 40).replace(/\s+/g, ' ').trim();
+    if (!name) return json({ error: 'name', message: 'Сынып атауын жазыңыз (мысалы: 9А).' }, 400);
+    // Код: шатастыратын әріптерсіз 6 таңба (мысалы K7QM3X)
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const code = [...crypto.getRandomValues(new Uint8Array(6))].map(x => abc[x % abc.length]).join('');
+      try {
+        const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+        await DB.prepare('insert into classes (id, name, code, teacher_email) values (?, ?, ?, ?)').bind(id, name, code, me).run();
+        return json({ id, name, code });
+      } catch (e) { if (!/UNIQUE/i.test(e.message)) throw e; }
+    }
+    return json({ error: 'code', message: 'Код жасау мүмкін болмады, қайталаңыз.' }, 500);
+  }
+
+  if (path === '/api/admin/classes/delete') {
+    await DB.prepare('delete from classes where id = ?').bind(str(body.id, 60)).run();
+    return json({ ok: true });
+  }
+
+  // Сынып бойынша нәтижелер: әр оқушының әр тапсырмадағы ең жақсы балы, тақырыптар бойынша қосындысы
+  if (path === '/api/admin/classes/report') {
+    const id = str(body.id, 60);
+    const cls = await DB.prepare('select id, name, code from classes where id = ?').bind(id).first();
+    if (!cls) return json({ error: 'not found', message: 'Сынып табылмады.' }, 404);
+    const [st, best, last] = await DB.batch([
+      DB.prepare('select id, login, name, avatar, created_at from students where class_id = ? order by name').bind(id),
+      DB.prepare(`select a.student_id, a.task_id, max(a.score) as score from attempts a join students s on s.id = a.student_id
+        where s.class_id = ? group by a.student_id, a.task_id`).bind(id),
+      DB.prepare(`select a.student_id, max(a.created_at) as at, count(*) as n from attempts a join students s on s.id = a.student_id
+        where s.class_id = ? group by a.student_id`).bind(id),
+    ]);
+    return json({ class: cls, students: st.results, best: best.results, activity: last.results });
+  }
+
+  if (path === '/api/admin/students/reset') {
+    // Уақытша құпиясөз — мұғалім оқушыға береді, оқушы кейін кабинетте өзгертеді
+    const abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    const password = [...crypto.getRandomValues(new Uint8Array(8))].map(x => abc[x % abc.length]).join('');
+    const sid = str(body.id, 60);
+    const res = await DB.prepare('update students set pass_hash = ?, failed = 0, locked_until = 0 where id = ?').bind(await hashPassword(password), sid).run();
+    if (!res.meta?.changes) return json({ error: 'not found', message: 'Оқушы табылмады.' }, 404);
+    await DB.prepare('delete from student_sessions where student_id = ?').bind(sid).run();
+    return json({ password });
+  }
+
+  if (path === '/api/admin/students/remove') {
+    await DB.prepare('delete from students where id = ?').bind(str(body.id, 60)).run();
     return json({ ok: true });
   }
 

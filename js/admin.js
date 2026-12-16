@@ -21,8 +21,8 @@ function toast(text, err = false) {
 }
 
 function show(view) {
-  ['login', 'invite', 'topics', 'teachers'].forEach(v => $('#v-' + v).hidden = v !== view);
-  const inApp = view === 'topics' || view === 'teachers';
+  ['login', 'invite', 'topics', 'classes', 'teachers'].forEach(v => $('#v-' + v).hidden = v !== view);
+  const inApp = ['topics', 'classes', 'teachers'].includes(view);
   $('.admin .nav').style.visibility = inApp ? 'visible' : 'hidden';
   $$('.nav a[data-tab]').forEach(a => a.classList.toggle('active', a.dataset.tab === view));
 }
@@ -107,7 +107,9 @@ function handleAuthError(e) {
 
 $$('.nav a[data-tab]').forEach(a => a.onclick = e => {
   e.preventDefault();
-  if (a.dataset.tab === 'teachers') { loadTeachers(); show('teachers'); } else show('topics');
+  if (a.dataset.tab === 'teachers') { loadTeachers(); show('teachers'); }
+  else if (a.dataset.tab === 'classes') { loadClasses(); show('classes'); }
+  else show('topics');
 });
 
 // ---------- Тақырыптар тізімі ----------
@@ -602,3 +604,108 @@ $('#password-form').onsubmit = async e => {
   try { await api('/api/auth/password', { current: f.current.value, password: f.password.value }); f.reset(); toast('Құпиясөз өзгертілді ✓'); }
   catch (err) { if (!handleAuthError(err)) toast(err.message, true); }
 };
+
+// ---------- Сыныптар және оқушылардың нәтижелері ----------
+let openClass = null;
+
+async function loadClasses() {
+  let data;
+  try { data = await api('/api/admin/classes'); }
+  catch (e) { if (!handleAuthError(e)) toast('Қате: ' + e.message, true); return; }
+  $('#class-list').innerHTML = data.classes.length ? data.classes.map(c => `
+    <div class="class-item ${c.id === openClass ? 'on' : ''}" data-id="${esc(c.id)}">
+      <button class="class-open" data-open="${esc(c.id)}"><b>${esc(c.name)}</b><span>${c.students} оқушы</span></button>
+      <div class="class-code" title="Оқушылар тіркелгенде енгізетін код">Коды: <b>${esc(c.code)}</b></div>
+      <button class="ico del" data-del="${esc(c.id)}" data-name="${esc(c.name)}" title="Сыныпты жою">✕</button>
+    </div>`).join('') : '<p class="muted">Әлі сынып жоқ. Алдымен сынып құрыңыз.</p>';
+  if (openClass) loadReport(openClass);
+}
+
+$('#class-form').onsubmit = async e => {
+  e.preventDefault();
+  try {
+    const c = await api('/api/admin/classes/create', { name: e.target.name.value });
+    e.target.reset();
+    openClass = c.id;
+    toast(`«${c.name}» сыныбы құрылды. Коды: ${c.code}`);
+    loadClasses();
+  } catch (err) { if (!handleAuthError(err)) toast(err.message, true); }
+};
+
+$('#class-list').onclick = async e => {
+  const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+  if (o) { openClass = o.dataset.open; $$('.class-item').forEach(x => x.classList.toggle('on', x.dataset.id === openClass)); loadReport(openClass); }
+  if (d && confirm(`«${d.dataset.name}» сыныбын жоясыз ба? Оқушылардың аккаунттары мен нәтижелері сақталады, бірақ олар сыныпсыз қалады.`)) {
+    try { await api('/api/admin/classes/delete', { id: d.dataset.del }); if (openClass === d.dataset.del) { openClass = null; $('#class-report').hidden = true; } loadClasses(); }
+    catch (err) { if (!handleAuthError(err)) toast(err.message, true); }
+  }
+};
+
+// Нәтижелер кестесі: жолдар — оқушылар, бағандар — бөлімдер (ең жақсы балдар қосындысы)
+async function loadReport(id) {
+  let r;
+  try { r = await api('/api/admin/classes/report', { id }); }
+  catch (e) { if (!handleAuthError(e)) toast('Қате: ' + e.message, true); return; }
+  const box = $('#class-report');
+  box.hidden = false;
+  const maxOfTask = x => x.parts.reduce((a, p) => a + (Number(p.points) || 0), 0);
+  const tops = topics.filter(t => t.tasks.length);
+  const taskTopic = {};
+  tops.forEach(t => t.tasks.forEach(x => { taskTopic[x.id] = t.id; }));
+  const tmax = Object.fromEntries(tops.map(t => [t.id, t.tasks.reduce((a, x) => a + maxOfTask(x), 0)]));
+  const allMax = Object.values(tmax).reduce((a, b) => a + b, 0);
+  // sums — жиналған балл, tried — орындалған тапсырмалардың максимумы (сапа = sums / tried)
+  const taskMax = Object.fromEntries(tops.flatMap(t => t.tasks.map(x => [x.id, maxOfTask(x)])));
+  const sums = {}, tried = {}, counts = {};
+  r.best.forEach(b => {
+    const tp = taskTopic[b.task_id];
+    if (!tp) return;
+    sums[b.student_id] ??= {}; tried[b.student_id] ??= {}; counts[b.student_id] = (counts[b.student_id] || 0) + 1;
+    sums[b.student_id][tp] = (sums[b.student_id][tp] || 0) + b.score;
+    tried[b.student_id][tp] = (tried[b.student_id][tp] || 0) + taskMax[b.task_id];
+  });
+  const act = Object.fromEntries(r.activity.map(a => [a.student_id, a]));
+  const fmt = n => String(Math.round(n * 10) / 10).replace('.', ',');
+  const when = ts => { if (!ts) return '—'; const d = new Date(ts); return `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const short = t => t.title.replace(/ негіздері$/, '').replace(/, атомдық құбылыстар$/, '');
+  // Түс — орындалған тапсырмалар бойынша сапа: жасыл ≥ 85%, сары ≥ 50%, қызыл < 50%
+  const pctCls = (a, b) => { if (!b) return 'z'; const p = a / b; return p >= .85 ? 'g' : p >= .5 ? 'm' : 'l'; };
+  const cell = (got, tr, max, n) => tr ? `<td class="sc ${pctCls(got, tr)}" title="${fmt(got)} / ${tr} балл орындалған тапсырмалар бойынша (${Math.round(got / tr * 100)}%), бөлімнің толық балы — ${max}">${fmt(got)}</td>` : '<td class="sc z">—</td>';
+  box.innerHTML = `
+    <h2>${esc(r.class.name)} — нәтижелер <span class="muted" style="font-size:14px;font-weight:400">· коды ${esc(r.class.code)} · ${r.students.length} оқушы</span></h2>
+    ${r.students.length ? `<div class="tbl-wrap"><table class="report">
+      <tr><th>Оқушы</th>${tops.map(t => `<th title="${esc(t.title)}">${esc(short(t))}<small>${tmax[t.id]}</small></th>`).join('')}<th>Барлығы<small>${allMax}</small></th><th>Тапсырма</th><th>Соңғы</th><th></th></tr>
+      ${r.students.map(s => {
+        const my = sums[s.id] || {}, tr = tried[s.id] || {}, total = Object.values(my).reduce((a, b) => a + b, 0);
+        const trTotal = Object.values(tr).reduce((a, b) => a + b, 0);
+        return `<tr>
+          <td class="st-name"><b>${esc(s.name)}</b><small>${esc(s.login)}</small></td>
+          ${tops.map(t => cell(my[t.id] || 0, tr[t.id] || 0, tmax[t.id])).join('')}
+          <td class="sc total ${pctCls(total, trTotal)}" title="${trTotal ? Math.round(total / trTotal * 100) + '% орындалған тапсырмалар бойынша' : ''}"><b>${fmt(total)}</b></td>
+          <td>${counts[s.id] || 0}</td>
+          <td>${when(act[s.id]?.at)}</td>
+          <td class="acts"><button class="ico" data-reset="${esc(s.id)}" data-name="${esc(s.name)}" title="Құпиясөзді қалпына келтіру">🔑</button>
+            <button class="ico del" data-remove="${esc(s.id)}" data-name="${esc(s.name)}" title="Оқушыны жою">✕</button></td></tr>`;
+      }).join('')}
+    </table></div>
+    <p class="muted" style="font-size:13px">Сан — жиналған балл (әр тапсырманың ең жақсы нәтижесі). Түсі орындалған тапсырмалар бойынша сапаны көрсетеді: жасыл ≥ 85%, сары ≥ 50%, қызыл &lt; 50%. Логикалық дәлелдеу бөлігінің балын ЖИ қойған (алдын ала баға).</p>`
+    : `<p class="muted">Бұл сыныпта әлі оқушы жоқ. Оларға <b>${esc(r.class.code)}</b> кодын беріңіз: «Жеке кабинет → Тіркелу».</p>`}`;
+}
+
+$('#class-report').onclick = async e => {
+  const rs = e.target.closest('[data-reset]'), rm = e.target.closest('[data-remove]');
+  try {
+    if (rs && confirm(`${rs.dataset.name} үшін жаңа уақытша құпиясөз жасалсын ба?`)) {
+      const { password } = await api('/api/admin/students/reset', { id: rs.dataset.reset });
+      // Құпиясөз тек бір рет көрсетіледі — жоғалып кетпейтін блокқа шығарамыз
+      $('#class-report .invite-result')?.remove();
+      $('#class-report h2').insertAdjacentHTML('afterend', `<div class="invite-result">${esc(rs.dataset.name)} үшін уақытша құпиясөз:
+        <div class="code">${esc(password)}</div><span class="hint">Оны оқушыға беріңіз. Ол кабинеттің баптауларында құпиясөзді өзгерте алады. Бұл құпиясөз тек бір рет көрсетіледі.</span></div>`);
+    }
+    if (rm && confirm(`${rm.dataset.name} оқушысын барлық нәтижелерімен жоясыз ба? Бұл әрекетті қайтару мүмкін емес.`)) {
+      await api('/api/admin/students/remove', { id: rm.dataset.remove });
+      loadClasses();
+    }
+  } catch (err) { if (!handleAuthError(err)) toast(err.message, true); }
+};
+

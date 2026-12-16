@@ -5,6 +5,7 @@ import '../js/cases.js';
 import '../js/tasks.js';
 import { handleAuth, currentTeacher } from './auth.js';
 import { handleAdmin } from './admin.js';
+import { handleStudent, recordAttempt } from './student.js';
 
 const MAX_ANSWER = 4000;
 
@@ -39,7 +40,7 @@ const taskRow = z => ({
 async function loadTask(env, id) {
   try {
     const r = await env.DB.prepare('select * from tasks where id = ?').bind(id).first();
-    return r && taskRow(r);
+    return r && { ...taskRow(r), topic_id: r.topic_id };
   } catch (e) {
     console.log('db unavailable, using built-in tasks:', e.message);
     return globalThis.allBuiltinTasks().find(t => t.id === id) || null;
@@ -63,7 +64,10 @@ function describe(task, answers, grade) {
     const status = p.kind === 'open' ? 'TO BE GRADED BY YOU' : `auto-graded: ${r.points}/${r.max}`;
     return `PART ${p.label}) [${p.kind}, ${p.points} pt, ${status}]
    Question: ${p.text}${p.table ? `\n   Table: ${JSON.stringify(p.table)}` : ''}
-   Correct answer / criteria: ${globalThis.partKey(p)}
+   ${p.kind === 'open' ? `Criteria: ${globalThis.partKey(p)}`
+     // Тест/сәйкестендіру жауабы ЖИ-ге берілмейді: ол оны оқушыға айтып қоюы мүмкін
+     : p.kind === 'calc' ? `Correct values (SECRET — never write these numbers to the student): ${globalThis.partKey(p)}`
+     : 'Correct answer: hidden (auto-graded). Never name or guess the correct option, letter or true/false value.'}
    Student: """${studentAnswer(p, answers[i]).slice(0, MAX_ANSWER)}"""`;
   }).join('\n\n');
 }
@@ -80,10 +84,10 @@ Situation: ${task.text}
 
 ${describe(task, answers, grade)}
 
-Teacher's reference solution (for you only): ${task.solution}
-
 1) Grade each "open" part strictly by its criteria (each criterion says how many points it gives). Give a point only if the student's text really contains that idea; empty or off-topic answers get 0. Do not give more than the part's maximum.
-2) Write short feedback for the whole task (2–4 sentences, Kazakh): what is good, which parts are wrong and what to check (formula, units, arithmetic, reasoning), without giving correct numbers.
+2) Write short feedback for the whole task (2–4 sentences, Kazakh): what is good, which parts are wrong and what to check (formula, units, arithmetic, reasoning).
+   Do NOT state the correct result of any wrong or empty part (no numbers, no "N есе артады/кемиді", no correct option) — only point to what to check.
+   Base it ONLY on the "Student" texts and the automatic results above: a part whose student answer is "(бос)", "(жауап жоқ)" or "?" is EMPTY — say it is not done yet, never praise it.
 
 Answer ONLY with JSON, no other text:
 {"open": [${open.map(x => `{"part": "${x.p.label}", "points": <0..${x.p.points}>, "comment": "<1 sentence in Kazakh>"}`).join(', ')}], "feedback": "<2-4 sentences in Kazakh>"}`;
@@ -102,6 +106,31 @@ The student asked for help with part ${task.parts[i].label}). Give ONE short hin
 point to the needed law, formula or next step, based on what the student already wrote. Do NOT give the final answer, number or letter.`;
 }
 
+// Оқушы қате жіберген/бос қалдырған бөліктің дұрыс жауабын ЖИ кейде өзі шығарып, айтып қояды.
+// Ондай сөйлемдерді алып тастаймыз: дұрыс нұсқаның мәтіні, ондағы «4 есе» сияқты тіркестер, есептің дұрыс сандары.
+function stripLeaks(feedback, task, grade) {
+  const norm = s => String(s).toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ');
+  const banned = [];
+  task.parts.forEach((p, i) => {
+    if (grade.results[i]?.ok) return;
+    if (p.kind === 'choice') {
+      const opt = norm(p.options[p.answer] || '');
+      if (opt.length >= 4) banned.push(opt);
+      for (const m of opt.matchAll(/\d+(?:[.,]\d+)?\s*[a-zа-яәғқңөұүһі²³/]+/gi)) banned.push(m[0]);
+    }
+    if (p.kind === 'calc') (p.answers || []).forEach(a => {
+      if (a.accept || !Number.isFinite(a.value)) return;
+      const v = String(a.value);
+      if (v.replace(/\D/g, '').length >= 2 || a.value % 1) banned.push(v, v.replace('.', ','));
+    });
+  });
+  if (!banned.length) return feedback;
+  const sentences = feedback.split(/(?<=[.!?])\s+/);
+  const kept = sentences.filter(s => !banned.some(b => norm(s).includes(b)));
+  if (kept.length < sentences.length) console.log('leak filtered', sentences.length - kept.length);
+  return kept.join(' ') || 'Қате жіберілген бөліктерді қайта қарап шық: формуланы, бірліктерді және есептеуді тексер.';
+}
+
 // Модель кейде LaTeX немесе «Q1» деп жазады — оқушыға түсінікті мәтінге келтіреміз
 const GREEK = { mu: 'μ', Delta: 'Δ', lambda: 'λ', nu: 'ν', cdot: '·', pi: 'π', times: '×', alpha: 'α', varphi: 'φ', phi: 'φ', omega: 'ω' };
 function cleanAI(text) {
@@ -109,6 +138,7 @@ function cleanAI(text) {
     .replace(/<think>[\s\S]*?<\/think>/g, '')
     .replace(/\\(mu|Delta|lambda|nu|cdot|pi|times|alpha|varphi|phi|omega)\b/g, (_, w) => GREEK[w])
     .replace(/\\(frac|sqrt)\{([^}]*)\}\{([^}]*)\}/g, '($2)/($3)')
+    .replace(/\\[()[\]]/g, '')   // LaTeX: \( … \), \[ … \]
     .replace(/[$*#]+/g, '')
     .replace(/[ \t]+/g, ' ')
     .trim();
@@ -144,7 +174,7 @@ const normAnswers = (task, raw) => task.parts.map((p, i) => {
   return null;
 });
 
-async function handleCheck(env, path, body) {
+async function handleCheck(request, env, path, body) {
   if (!body.taskId) return json({ error: 'taskId' }, 400);
   const task = await loadTask(env, String(body.taskId));
   if (!task) return json({ error: 'not found' }, 404);
@@ -162,7 +192,7 @@ async function handleCheck(env, path, body) {
         if (!ai) console.log('ai bad json', raw.slice(0, 600));
         if (ai) {
           aiOk = true;
-          feedback = cleanAI(ai.feedback || '');
+          feedback = stripLeaks(cleanAI(ai.feedback || ''), task, grade);
           const openIdx = task.parts.map((p, i) => p.kind === 'open' ? i : -1).filter(i => i >= 0);
           task.parts.forEach((p, i) => {
             if (p.kind !== 'open') return;
@@ -181,7 +211,9 @@ async function handleCheck(env, path, body) {
     }
     grade.score = grade.results.reduce((a, r) => a + r.points, 0);
     grade.pending = grade.results.some(r => r.pending);
-    return json({ ...grade, feedback, aiOk });
+    // Оқушы кірген болса — нәтиже оның кабинетіне жазылады
+    const saved = await recordAttempt(request, env, task, grade);
+    return json({ ...grade, feedback, aiOk, saved });
   }
 
   if (grade.score === grade.max) return json({ hint: 'Барлық бөлімге дұрыс жауап бердің — көмек қажет емес! 👏' });
@@ -192,10 +224,12 @@ async function handleCheck(env, path, body) {
 async function handleApi(request, env, path) {
   if (path === '/api/content' && request.method === 'GET') return json(await loadContent(env));
   if (path === '/api/auth/me' && request.method === 'GET') return handleAuth(path, request, env, {}, json);
-  if (path === '/api/admin/teachers' && request.method === 'GET') {
+  // GET: оқу сұраныстары (денесіз)
+  if (request.method === 'GET' && path.startsWith('/api/admin/')) {
     const me = await currentTeacher(request, env);
     return me ? handleAdmin(path, request, env, {}, json, me) : json({ error: 'unauthorized' }, 401);
   }
+  if (request.method === 'GET' && path.startsWith('/api/student/')) return handleStudent(path, request, env, {}, json);
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
 
   // Тек JSON немесе сурет: басқа сайттың формасы мұндай сұранысты CORS-сыз жібере алмайды (CSRF-тен қорғаныс)
@@ -205,7 +239,8 @@ async function handleApi(request, env, path) {
   let body = {};
   if (!isImage) { try { body = await request.json(); } catch { return json({ error: 'bad json' }, 400); } }
 
-  if (path === '/api/check' || path === '/api/hint') return handleCheck(env, path, body);
+  if (path === '/api/check' || path === '/api/hint') return handleCheck(request, env, path, body);
+  if (path.startsWith('/api/student/')) return handleStudent(path, request, env, body, json);
   if (path.startsWith('/api/auth/')) return handleAuth(path, request, env, body, json);
   if (path.startsWith('/api/admin/')) {
     const me = await currentTeacher(request, env);

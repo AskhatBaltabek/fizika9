@@ -384,3 +384,22 @@ th { color: var(--navy); }
 .tl-st { font-size: 13px; font-weight: 700; color: var(--teal); white-space: nowrap; }
 .tl-st.ok { color: var(--ok); } .tl-st.part { color: var(--orange); }
 @media (max-width: 860px) { .tl-item { grid-template-columns: 64px 1fr; } .tl-item img, .tl-ic { width: 64px; height: 48px; } .tl-st { grid-column: 2; } }
+
+/* ---------- Шапка: аккаунт және мұғалім режимі ---------- */
+.role { text-decoration: none; }
+.role[hidden] { display: none !important; }
+.role-toggle { padding: 7px 12px; }
+.role-toggle.on { background: var(--teal); }
+.role .ava.emoji { background: #fff; font-size: 18px; }
+.role .ava { font-weight: 800; font-size: 13px; color: #fff; }
+.saved-note { margin: 8px 0 0; font-size: 14px; color: var(--ok); font-weight: 600; }
+.saved-note.muted { color: var(--muted); font-weight: 400; }
+.saved-note a { color: var(--teal); font-weight: 700; }
+@media (max-width: 480px) {
+  .header-in { padding: 0 10px; gap: 6px; }
+  .header-tools { gap: 4px; }
+  .brand { font-size: 16px; gap: 6px; }
+  .brand svg { width: 24px; height: 24px; }
+  .role-toggle { padding: 6px 8px; }
+  .icon-btn { width: 34px; }
+}

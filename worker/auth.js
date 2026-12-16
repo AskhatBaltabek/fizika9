@@ -23,7 +23,7 @@ export async function hashPassword(password, saltHex) {
   return `pbkdf2$${ITER}$${hex(salt)}$${hex(bits)}`;
 }
 
-async function verifyPassword(password, stored) {
+export async function verifyPassword(password, stored) {
   if (!stored) return false;
   const [, iter, salt, expected] = stored.split('$');
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);

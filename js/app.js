@@ -1,11 +1,17 @@
 // Ортақ шапка, рөл ауыстырғыш, тапсырмаларды тексеру және әр беттің рендері.
 
+// Кім кірген: оқушы (жеке кабинет) және/немесе мұғалім (жауаптарды көру режимі)
+const SESSION = { student: null, teacher: null };
+let UPREFIX = '';   // оқушы кірсе, оның жауаптары мен балдары жеке кілттермен сақталады (ортақ компьютерде араласпайды)
+let PROGRESS = [];  // сервердегі әрекеттер: [taskId, topicId, score, max, parts, at]
+
 const store = {
-  get(key, def) { try { return JSON.parse(localStorage.getItem(key)) ?? def; } catch { return def; } },
-  set(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} },
+  key: k => (k === 'f9-role' ? k : UPREFIX + k),
+  get(k, def) { try { return JSON.parse(localStorage.getItem(store.key(k))) ?? def; } catch { return def; } },
+  set(k, val) { try { localStorage.setItem(store.key(k), JSON.stringify(val)); } catch {} },
 };
 
-const done = new Set(store.get('f9-done', []));
+let done = new Set();
 const markDone = id => { done.add(id); store.set('f9-done', [...done]); };
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -22,11 +28,75 @@ async function boot(active, render) {
   renderHeader(active);
   const root = document.querySelector('[data-root]');
   try {
-    DATA = await loadTopics();
+    const [topics] = await Promise.all([loadTopics(), detectSession()]);
+    DATA = topics;
+    loadLocalState();
+    if (SESSION.student) await loadProgress();
+    updateAccount();
     render();
   } catch (e) {
     console.error(e);
     if (root) root.innerHTML = '<div class="empty">Мазмұнды жүктеу мүмкін болмады. Интернетті тексеріп, бетті жаңартыңыз.</div>';
+  }
+}
+
+// Сессияны анықтау (файлдан ашылса — сервер жоқ)
+async function detectSession() {
+  if (location.protocol === 'file:') return;
+  const get = p => fetch(p, { credentials: 'same-origin' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [st, te] = await Promise.all([get('/api/student/me'), get('/api/auth/me')]);
+  SESSION.student = st?.me || null;
+  SESSION.teacher = te?.email || null;
+  UPREFIX = SESSION.student ? `u:${SESSION.student.login}:` : '';
+}
+
+function loadLocalState() {
+  scores = store.get('f9-scores', {});
+  done = new Set(store.get('f9-done', []));
+}
+
+// Сервердегі әрекеттерден әр тапсырманың ең жақсы нәтижесі — шынайы дерек осы
+async function loadProgress() {
+  try {
+    const r = await fetch('/api/student/progress', { credentials: 'same-origin' });
+    if (!r.ok) return;
+    PROGRESS = (await r.json()).attempts || [];
+  } catch { return; }
+  const best = {}, res = {};
+  for (const [id, , score, max, parts] of PROGRESS) {
+    if (best[id] == null || score >= best[id]) { best[id] = score; res[id] = parts; }
+  }
+  scores = best;
+  store.set('f9-scores', scores);
+  store.set('f9-res', res);
+  done = new Set(Object.keys(best).filter(id => { const t = DATA.flatMap(x => x.tasks).find(x => x.id === id); return t && best[id] >= maxOf(t); }));
+  store.set('f9-done', [...done]);
+}
+
+const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+const avatarHTML = me => `<span class="ava${me?.avatar ? ' emoji' : ''}">${me ? (me.avatar || esc(initials(me.name))) : '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0z"/></svg>'}</span>`;
+
+// Шапкадағы аккаунт батырмасы және мұғалім режимі (тек кірген мұғалімге)
+function updateAccount() {
+  const acct = document.querySelector('.header .acct');
+  if (acct) {
+    const me = SESSION.student;
+    acct.innerHTML = `${avatarHTML(me)}<span class="lbl">${me ? esc(me.name.split(' ')[0]) : 'Кіру'}</span>`;
+    acct.title = me ? 'Жеке кабинет' : 'Оқушының жеке кабинетіне кіру';
+  }
+  const roleBtn = document.querySelector('.header .role-toggle');
+  if (roleBtn) roleBtn.hidden = !SESSION.teacher;
+  applyRole();
+}
+
+function applyRole() {
+  const teacher = !!SESSION.teacher && store.get('f9-role', 'student') === 'teacher';
+  document.body.classList.toggle('teacher', teacher);
+  const b = document.querySelector('.header .role-toggle');
+  if (b) {
+    b.querySelector('.lbl').textContent = teacher ? 'Мұғалім режимі' : 'Оқушы режимі';
+    b.classList.toggle('on', teacher);
+    b.title = teacher ? 'Жауаптарды жасыру' : 'Жауаптар мен критерийлерді көрсету';
   }
 }
 
@@ -56,10 +126,8 @@ function renderHeader(active) {
         <button class="icon-btn search-btn" aria-label="Іздеу">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
         </button>
-        <button class="role" title="Рөлді ауыстыру">
-          <span class="ava"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0z"/></svg></span>
-          <span class="lbl"></span>
-        </button>
+        <button class="role role-toggle" hidden title="Мұғалім режимі"><span class="ic">👩‍🏫</span><span class="lbl"></span></button>
+        <a class="role acct" href="cabinet.html">${avatarHTML(null)}<span class="lbl">Кіру</span></a>
       </div>
     </div>`;
   document.body.prepend(el);
@@ -72,14 +140,7 @@ function renderHeader(active) {
     form.q.focus();
   };
 
-  const roleBtn = el.querySelector('.role');
-  const applyRole = () => {
-    const teacher = store.get('f9-role', 'student') === 'teacher';
-    document.body.classList.toggle('teacher', teacher);
-    roleBtn.querySelector('.lbl').textContent = teacher ? 'Мұғалім' : 'Оқушы';
-    roleBtn.title = teacher ? 'Оқушы режиміне ауысу' : 'Мұғалім режиміне ауысу (жауаптар көрінеді)';
-  };
-  roleBtn.onclick = () => {
+  el.querySelector('.role-toggle').onclick = () => {
     store.set('f9-role', store.get('f9-role', 'student') === 'teacher' ? 'student' : 'teacher');
     applyRole();
   };
@@ -92,7 +153,7 @@ function renderHeader(active) {
 }
 
 // ---------- Контекстік тапсырма карточкасы ----------
-const scores = store.get('f9-scores', {});   // { taskId: ең жақсы балл }
+let scores = {};   // { taskId: ең жақсы балл } — boot() ішінде жүктеледі
 const maxOf = task => task.parts.reduce((a, p) => a + (Number(p.points) || 0), 0);
 const fmt = n => String(n).replace('.', ',');
 const KIND_HINT = { choice: 'Дұрыс жауапты таңда', match: 'Сәйкестендір', tf: 'Дұрыс па, бұрыс па?', calc: 'Есептің шешуі мен жауабы', open: '💡 Логикалық дәлелдеу' };
@@ -264,10 +325,13 @@ function bindTasks(root, tasks) {
       btn.disabled = false;
       showMarks(grade);
       finish(grade);
+      if (grade.saved) PROGRESS.push([task.id, null, grade.score, grade.max, grade.results.map(r => r.points), Date.now()]);
       result.className = 'result ' + (grade.score === grade.max ? 'ok' : grade.score ? 'partial' : 'no');
       result.innerHTML = `<div class="score">Баға: ${fmt(grade.score)} / ${grade.max}</div>` +
         (grade.pending ? '<p class="muted">Логикалық дәлелдеу бөлімін қазір тексеру мүмкін болмады — оны мұғалім бағалайды.</p>' : '') +
-        (feedback ? `<p class="ai">🤖 ${esc(feedback)}</p>` : '');
+        (feedback ? `<p class="ai">🤖 ${esc(feedback)}</p>` : '') +
+        (grade.saved ? '<p class="saved-note">✓ Нәтиже жеке кабинетіңе сақталды</p>'
+          : !SESSION.student && location.protocol !== 'file:' ? '<p class="saved-note muted">Нәтижені сақтап, мұғаліміңе көрсету үшін <a href="cabinet.html">жеке кабинетке кір</a>.</p>' : '');
     };
 
     el.querySelector('.help').onclick = async () => {
