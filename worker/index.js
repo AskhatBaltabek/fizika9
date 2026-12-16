@@ -259,7 +259,14 @@ async function serveImage(env, key) {
 
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url), { pathname } = url;
+    // *.workers.dev мекенжайының бір IP-і Қазақстаннан ашылмайды (16.12.2026) — беттерді pages.dev-ке жібереміз.
+    // API мен суреттер бұрынғыдай жауап береді; жергілікті тексеру мен pages.dev-тің өзі бағытталмайды.
+    if (env.CANONICAL_HOST && url.hostname.endsWith('.workers.dev') && request.method === 'GET'
+        && !pathname.startsWith('/api/') && !pathname.startsWith('/img/')) {
+      url.hostname = env.CANONICAL_HOST;
+      return Response.redirect(url.toString(), 302);
+    }
     if (pathname.startsWith('/api/')) {
       try { return await handleApi(request, env, pathname); }
       catch (e) { console.log('api error', e.stack || e.message); return json({ error: 'server' }, 500); }

@@ -7,7 +7,8 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/img/*"]
+    // Беттердің өзі де Worker арқылы өтеді — оларды pages.dev-ке бағыттау үшін (CANONICAL_HOST)
+    "run_worker_first": ["/api/*", "/img/*", "/", "/index*", "/cabinet*", "/topic*", "/tasks*", "/admin*", "/method*"]
   },
   // Мазмұн мен мұғалімдер — D1 (SQLite), суреттер — KV
   "d1_databases": [
@@ -18,7 +19,9 @@
   ],
   "ai": { "binding": "AI" },
   "vars": {
-    "AI_MODEL": "@cf/openai/gpt-oss-20b"
+    "AI_MODEL": "@cf/openai/gpt-oss-20b",
+    // Негізгі мекенжай: workers.dev-тің бір IP-і Қазақстаннан ашылмайды, pages.dev ашылады
+    "CANONICAL_HOST": "fizika9.pages.dev"
   },
   "observability": { "enabled": true }
 }

@@ -53,5 +53,5 @@ async function ask(question, hidden = false) {
       ['-y', 'wrangler@latest', 'd1', 'execute', 'fizika9', local ? '--local' : '--remote', '--file', file],
       { cwd: path.join(__dirname, '..'), stdio: ['ignore', 'ignore', 'inherit'], shell: process.platform === 'win32' });
   } finally { fs.unlinkSync(file); }
-  console.log(`✓ ${email} — мұғалім. Кіру: https://fizika9.i-b-aseke.workers.dev/admin`);
+  console.log(`✓ ${email} — мұғалім. Кіру: https://fizika9.pages.dev/admin`);
 })().catch(e => { console.error('Қате:', e.message); process.exit(1); });

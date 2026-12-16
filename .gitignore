@@ -3,3 +3,6 @@ dist/
 .dev.vars*
 .env*
 d1/seed.sql
+pages/dist/
+pages/.wrangler/
+.pages-build/
