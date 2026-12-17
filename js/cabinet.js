@@ -44,6 +44,7 @@ function renderAuth(mode = 'login') {
           <label>Құпиясөз<input name="password" type="password" required autocomplete="current-password"></label>
           <button class="btn btn-primary" type="submit">Кіру</button>
           <p class="hint-text">Құпиясөзді ұмытсаң — мұғаліміңе айт, ол жаңасын береді.</p>
+          <p class="hint-text">Мұғалімсіз бе? Логин орнына email жазыңыз — <a href="admin.html">мұғалім кабинетіне</a> кіресіз.</p>
           <div class="msg" id="msg"></div>
         </form>` : `
         <form id="f-register">
@@ -64,6 +65,12 @@ function renderAuth(mode = 'login') {
     msg.className = 'msg'; msg.textContent = 'Күте тұр...'; btn.disabled = true;
     try {
       const data = Object.fromEntries(new FormData(form));
+      // Мұғалім осы формаға email жазса — мұғалім ретінде кіргіземіз де, мұғалім кабинетіне жібереміз
+      if (mode === 'login' && data.login.includes('@')) {
+        await api('/api/auth/login', { email: data.login.trim().toLowerCase(), password: data.password });
+        location.href = 'admin.html';
+        return;
+      }
       await api(mode === 'login' ? '/api/student/login' : '/api/student/register', data);
       location.reload();   // жаңа сессиямен бетті қайта жүктейміз
     } catch (err) {
