@@ -421,3 +421,13 @@ th { color: var(--navy); }
   .role-toggle { padding: 6px 8px; }
   .icon-btn { width: 34px; }
 }
+
+/* Құпиясөзді көрсету батырмасы (js/pw-eye.js) */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap > input { width: 100%; box-sizing: border-box; padding-right: 46px !important; }
+.pw-eye { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; padding: 0; border: 0; border-radius: 9px;
+  background: none; color: #8792ad; display: grid; place-items: center; cursor: pointer; }
+.pw-eye:hover { color: var(--navy); background: rgba(16, 33, 74, .06); }
+.pw-eye:focus-visible { outline: 2px solid #4f6bed; outline-offset: 1px; }
+.pw-eye svg { width: 20px; height: 20px; }
+.pw-wrap input::-ms-reveal, .pw-wrap input::-ms-clear { display: none; }   /* Edge-тің өз көзі қайталанбасын */
