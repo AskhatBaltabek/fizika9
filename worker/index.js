@@ -269,6 +269,14 @@ export default {
       url.hostname = env.CANONICAL_HOST;
       return Response.redirect(url.toString(), 302);
     }
+    // Әдістемелік нұсқау — тек кірген мұғалімге; басқаларды мұғалім кабинетіне кіруге жібереміз
+    if (/^\/method(\.html)?\/?$/.test(pathname)) {
+      if (!(await currentTeacher(request, env))) return Response.redirect(new URL('/admin?next=method', url).toString(), 302);
+      const page = await env.ASSETS.fetch(request);
+      const res = new Response(page.body, page);
+      res.headers.set('cache-control', 'private, no-store');
+      return res;
+    }
     if (pathname.startsWith('/api/')) {
       try { return await handleApi(request, env, pathname); }
       catch (e) { console.log('api error', e.stack || e.message); return json({ error: 'server' }, 500); }

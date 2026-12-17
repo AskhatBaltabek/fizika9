@@ -431,3 +431,4 @@ th { color: var(--navy); }
 .pw-eye:focus-visible { outline: 2px solid #4f6bed; outline-offset: 1px; }
 .pw-eye svg { width: 20px; height: 20px; }
 .pw-wrap input::-ms-reveal, .pw-wrap input::-ms-clear { display: none; }   /* Edge-тің өз көзі қайталанбасын */
+.nav a[hidden] { display: none; }

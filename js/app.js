@@ -86,6 +86,7 @@ function updateAccount() {
   }
   const roleBtn = document.querySelector('.header .role-toggle');
   if (roleBtn) roleBtn.hidden = !SESSION.teacher;
+  document.querySelectorAll('.header [data-teacher]').forEach(a => a.hidden = !SESSION.teacher);
   applyRole();
 }
 
@@ -119,7 +120,7 @@ function renderHeader(active) {
       </button>
       <a class="brand" href="index.html">${LOGO}<span>БІЛІМ АЙНА</span></a>
       <nav class="nav">${links.map(([k, href, label]) =>
-        `<a href="${href}" class="${k === active ? 'active' : ''}">${label}</a>`).join('')}</nav>
+        `<a href="${href}" class="${k === active ? 'active' : ''}"${k === 'method' ? ' data-teacher hidden' : ''}>${label}</a>`).join('')}</nav>
       <div class="header-tools">
         <form class="search" action="tasks.html">
           <input name="q" type="search" placeholder="Іздеу..." aria-label="Іздеу">

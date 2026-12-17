@@ -15,7 +15,7 @@ rm -rf .pages-build pages/dist
 npx -y wrangler@latest deploy --dry-run --outdir .pages-build > /dev/null
 cp -r dist pages/dist
 cp .pages-build/index.js pages/dist/_worker.js
-printf '{"version":1,"include":["/api/*","/img/*"],"exclude":[]}\n' > pages/dist/_routes.json
+printf '{"version":1,"include":["/api/*","/img/*","/method*"],"exclude":[]}\n' > pages/dist/_routes.json
 (cd pages && npx -y wrangler@latest pages deploy --project-name fizika9 --branch main --commit-dirty=true)
 
 # 2) Ескі мекенжай https://fizika9.i-b-aseke.workers.dev — беттерді pages.dev-ке бағыттайды, API жұмыс істей береді

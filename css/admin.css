@@ -137,3 +137,8 @@ table.report .acts { white-space: nowrap; }
 @media (max-width: 860px) { .class-item { grid-template-columns: 1fr auto; } .class-code { grid-column: 1 / -1; } }
 .ad-classes > * { min-width: 0; }
 #class-form .btn { white-space: nowrap; }
+
+/* style.css-тегі бургер мәзір (≤1200px) мұғалім кабинетіне қолданылмайды: мұнда мәзір әрқашан көрінеді */
+@media (max-width: 1200px) {
+  .admin .nav { position: static; flex-direction: row; padding: 0; background: none; overflow-x: auto; }
+}

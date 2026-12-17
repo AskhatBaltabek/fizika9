@@ -35,6 +35,9 @@ function setDirty(v) {
 window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- Кіру ----------
+// admin.html?next=method — басты беттегі «Мұғалімге» батырмасынан: кіргеннен кейін әдістемелік нұсқауға
+const goNext = () => new URLSearchParams(location.search).get('next') === 'method' && (location.href = 'method.html', true);
+
 function signedIn(email) {
   userEmail = email;
   $('#who').textContent = email;
@@ -57,6 +60,7 @@ async function formSubmit(form, msgEl, path, body) {
     msgEl.textContent = '';
     form.reset();
     signedIn(r.email);
+    if (goNext()) return;
     await reload();
     show('topics');
   } catch (e) {
@@ -97,6 +101,7 @@ function handleAuthError(e) {
   try {
     const me = await api('/api/auth/me');
     signedIn(me.email);
+    if (goNext()) return;
     await reload();
     show('topics');
   } catch (e) {
