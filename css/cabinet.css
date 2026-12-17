@@ -171,3 +171,8 @@
   .wd .dot { width: 28px; height: 28px; }
 }
 .goal .cc-head > div { min-width: 150px; }
+
+/* Кабинеттегі «Рейтингтегі орның» белгісі */
+.rank-chip { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 12px; border-radius: 999px; background: #fff7e0; color: #a86400;
+  font-weight: 700; font-size: 14px; text-decoration: none; box-shadow: 0 4px 12px rgba(232, 161, 10, .15); }
+.rank-chip:hover { background: #ffefc2; }

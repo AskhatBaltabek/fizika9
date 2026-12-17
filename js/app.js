@@ -108,6 +108,7 @@ function renderHeader(active) {
     ['topics', 'index.html#topics', 'Тақырыптар'],
     ['tasks', 'tasks.html', 'Тапсырмалар жинағы'],
     ['method', 'method.html', 'Әдістемелік нұсқау'],
+    ['rating', 'rating.html', 'Оқушылар рейтингі'],
   ];
   const el = document.createElement('header');
   el.className = 'header';

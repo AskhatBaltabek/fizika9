@@ -6,6 +6,7 @@ import '../js/tasks.js';
 import { handleAuth, currentTeacher } from './auth.js';
 import { handleAdmin } from './admin.js';
 import { handleStudent, recordAttempt } from './student.js';
+import { handleRating } from './rating.js';
 
 const MAX_ANSWER = 4000;
 
@@ -230,6 +231,7 @@ async function handleApi(request, env, path) {
     return me ? handleAdmin(path, request, env, {}, json, me) : json({ error: 'unauthorized' }, 401);
   }
   if (request.method === 'GET' && path.startsWith('/api/student/')) return handleStudent(path, request, env, {}, json);
+  if (request.method === 'GET' && path === '/api/rating') return handleRating(request, env, json);
   if (request.method !== 'POST') return json({ error: 'method' }, 405);
 
   // Тек JSON немесе сурет: басқа сайттың формасы мұндай сұранысты CORS-сыз жібере алмайды (CSRF-тен қорғаныс)

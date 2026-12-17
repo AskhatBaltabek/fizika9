@@ -1,0 +1,100 @@
+/* Оқушылар рейтингі */
+.rt { max-width: 980px; }
+.rt-loading { padding: 60px 0; text-align: center; color: var(--muted); }
+.rt-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+.rt-head h1 { margin: 0; font-size: clamp(26px, 3.6vw, 36px); color: var(--navy); }
+.rt-head p { margin: 6px 0 0; color: var(--muted); font-weight: 600; }
+
+.seg { display: inline-flex; background: #fff; border-radius: 14px; padding: 4px; box-shadow: 0 6px 18px rgba(40, 60, 120, .08); border: 1px solid #eef1f8; }
+.seg button { border: 0; background: none; padding: 9px 16px; border-radius: 10px; font: 700 14px 'Inter', sans-serif; color: var(--muted); cursor: pointer; }
+.seg button.on { background: linear-gradient(135deg, #4f8cf7, #1aa39a); color: #fff; }
+
+.rt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.rt-chips button { border: 1px solid #dfe5f5; background: #fff; border-radius: 999px; padding: 7px 14px; font: 600 14px 'Inter', sans-serif; color: var(--navy); cursor: pointer; }
+.rt-chips button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
+.rt-ava { width: 40px; height: 40px; flex: none; border-radius: 50%; display: inline-grid; place-items: center; font: 800 15px/1 'Montserrat', sans-serif; color: #fff;
+  background: linear-gradient(135deg, #6a8df5, #1aa39a); }
+.rt-ava.emoji { background: #f1f4fb; font-size: 22px; }
+.rt-ava.big { width: 64px; height: 64px; font-size: 24px; box-shadow: 0 0 0 4px #fff, 0 8px 20px rgba(40, 60, 120, .15); }
+.rt-ava.big.emoji { font-size: 34px; }
+.you { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #1aa39a; color: #fff; font-size: 11px; font-weight: 700; vertical-align: middle; }
+
+/* Сенің орның */
+.rt-me { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; background: linear-gradient(135deg, #ffffff 0%, #eef7ff 100%); }
+.rt-me-info { flex: 1; min-width: 0; }
+.rt-me-place { font: 800 20px 'Montserrat', sans-serif; color: var(--navy); }
+.rt-me-place b { font-size: 30px; color: #4f6bed; }
+.rt-me-place span { font-size: 16px; color: var(--muted); }
+.rt-me-sub { color: var(--muted); font-weight: 600; font-size: 14px; margin-top: 2px; }
+.rt-me-next { text-align: right; color: var(--navy); font-weight: 600; font-size: 15px; display: grid; gap: 4px; justify-items: end; }
+.rt-me-next b { color: #e8710a; font-size: 18px; }
+.rt-me.empty-me .btn { flex: none; }
+
+/* Тұғыр: 2 — 1 — 3 */
+.rt-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: end; margin: 8px 0 18px; }
+.rt-podium.n1 { grid-template-columns: minmax(0, 320px); justify-content: center; }
+.rt-podium.n2 { grid-template-columns: repeat(2, minmax(0, 300px)); justify-content: center; }
+.pod { position: relative; background: #fff; border-radius: 22px 22px 14px 14px; border: 1px solid #eef1f8; box-shadow: 0 8px 28px rgba(40, 60, 120, .08);
+  padding: 18px 12px 0; text-align: center; display: flex; flex-direction: column; align-items: center; min-width: 0; overflow: hidden; }
+.rt-podium.n3 .o1 { order: 2; } .rt-podium.n3 .o2 { order: 1; } .rt-podium.n3 .o3 { order: 3; }
+.pod.me { border-color: #1aa39a; box-shadow: 0 0 0 2px #1aa39a, 0 8px 28px rgba(26, 163, 154, .18); }
+.pod-medal { font-size: 34px; line-height: 1; margin-bottom: 6px; }
+.pod .rt-ava { width: 64px; height: 64px; font-size: 22px; box-shadow: 0 0 0 4px #fff, 0 6px 16px rgba(40, 60, 120, .15); }
+.pod .rt-ava.emoji { font-size: 34px; }
+.pod.c1 .rt-ava { width: 78px; height: 78px; font-size: 26px; }
+.pod.c1 .rt-ava.emoji { font-size: 42px; }
+.pod-name { margin-top: 10px; font-weight: 700; color: var(--navy); font-size: 16px; overflow-wrap: anywhere; }
+.pod-cls { color: var(--muted); font-size: 13px; font-weight: 600; }
+.pod-pts { margin-top: 6px; font: 800 24px 'Montserrat', sans-serif; color: var(--navy); }
+.pod-pts small { font: 600 13px 'Inter', sans-serif; color: var(--muted); }
+.pod-meta { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+.pod-step { align-self: stretch; margin: 0 -12px; display: grid; place-items: center; font: 800 26px 'Montserrat', sans-serif; color: #fff; height: 46px; }
+.pod.c1 .pod-step { height: 74px; background: linear-gradient(135deg, #f7c948, #e8a10a); }
+.pod.c2 .pod-step { height: 56px; background: linear-gradient(135deg, #c3cbd9, #96a2b8); }
+.pod.c3 .pod-step { background: linear-gradient(135deg, #e5a774, #c27a43); }
+
+/* Тізім */
+.rt-list { padding: 8px 10px; }
+.rt-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 90px 70px 150px; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 14px; }
+.rt-row + .rt-row { border-top: 1px solid #f0f2f8; }
+.rt-th { color: var(--muted); font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.rt-row.me { background: #e9f8f6; border-top-color: transparent; }
+.rt-place { font: 800 18px 'Montserrat', sans-serif; color: var(--navy); text-align: center; }
+.rt-who { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rt-who > span:last-child { display: grid; min-width: 0; }
+.rt-who b { color: var(--navy); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-who small { color: var(--muted); font-size: 13px; }
+.rt-pts { display: grid; gap: 4px; }
+.rt-pts b { color: var(--navy); font-size: 16px; }
+.rt-pts .bar { height: 6px; display: block; }
+
+.rt-empty, .rt-guest { text-align: center; padding: 40px 22px; }
+.rt-guest { max-width: 560px; margin: 30px auto; }
+.rt-guest h1 { margin: 6px 0 8px; color: var(--navy); }
+.rt-guest p, .rt-empty p { color: var(--muted); font-weight: 600; }
+.rt-trophy { font-size: 56px; }
+.rt-guest-btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 16px; }
+.rt-note { color: var(--muted); font-size: 13px; text-align: center; margin: 16px 0 0; }
+
+@media (max-width: 640px) {
+  .rt-head { align-items: stretch; }
+  .seg { width: 100%; }
+  .seg button { flex: 1; padding: 9px 8px; }
+  .rt-me { flex-wrap: wrap; }
+  .rt-me-next { text-align: left; justify-items: start; width: 100%; }
+  .rt-podium { gap: 8px; }
+  .pod { padding: 14px 6px 0; border-radius: 16px 16px 10px 10px; }
+  .pod-medal { font-size: 26px; }
+  .pod .rt-ava, .pod.c1 .rt-ava { width: 52px; height: 52px; font-size: 18px; }
+  .pod .rt-ava.emoji, .pod.c1 .rt-ava.emoji { font-size: 28px; }
+  .pod-name { font-size: 14px; }
+  .pod-pts { font-size: 19px; }
+  .pod-meta { font-size: 11px; }
+  .pod-step { margin: 0 -6px; font-size: 20px; height: 36px; }
+  .pod.c1 .pod-step { height: 58px; }
+  .pod.c2 .pod-step { height: 46px; }
+  .rt-row { grid-template-columns: 36px minmax(0, 1fr) 84px; padding: 10px 6px; gap: 8px; }
+  .hide-sm { display: none; }
+  .rt-place { font-size: 16px; }
+}

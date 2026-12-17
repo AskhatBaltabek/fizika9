@@ -224,6 +224,19 @@ function renderDash() {
     try { SESSION.student = (await api('/api/student/settings', { goal: g })).me; renderDash(); } catch (e) { alertBox(e.message); }
   });
   root.querySelector('#open-settings').onclick = openSettings;
+  showRankChip(root);
+}
+
+// «🏆 Рейтингте N-орын» — сәлемдесудің астында; рейтингке жүктелмесе, ештеңе көрсетпейміз
+async function showRankChip(root) {
+  try {
+    const d = await api('/api/rating');
+    const mine = d.rows.find(r => r.id === d.viewer.id);
+    const hello = root.querySelector('.cab-hello');
+    if (!hello || hello.querySelector('.rank-chip')) return;
+    const place = mine ? 1 + d.rows.filter(r => r.points > mine.points).length : 0;
+    hello.insertAdjacentHTML('beforeend', `<a class="rank-chip" href="rating.html">🏆 ${mine ? `Рейтинг: ${place}-орын` : 'Оқушылар рейтингі'} →</a>`);
+  } catch { /* рейтинг міндетті емес */ }
 }
 
 function alertBox(text) {

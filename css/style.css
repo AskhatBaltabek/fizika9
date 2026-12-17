@@ -178,6 +178,24 @@ th { color: var(--navy); }
 
 .footer { background: var(--navy); color: rgba(255,255,255,.75); text-align: center; padding: 22px; font-size: 14px; }
 
+/* Мәзірде 5 бөлім: тақырып жолы 1200px-ке сыюы үшін ықшам; тарырақ экранда — белгілер жасырылады, 1200px-тен тар — бургер мәзір */
+.header-in { gap: 16px; max-width: 1260px; }
+.role { white-space: nowrap; }
+.role-toggle .lbl { display: none; }   /* режим белгішемен және түсімен көрінеді, атауы — title-да */
+.role-toggle { padding: 4px; }
+.nav { gap: 0; }
+.nav a { padding: 8px 9px; letter-spacing: .2px; }
+@media (max-width: 1400px) {
+  .role .lbl { display: none; }
+  .role { padding: 4px; }
+}
+@media (max-width: 1200px) {
+  .burger { display: grid; }
+  .nav { display: none; position: absolute; top: 64px; left: 0; right: 0; background: var(--navy); flex-direction: column; padding: 8px 16px 16px; }
+  .nav.open { display: flex; }
+  .header-in { gap: 12px; justify-content: space-between; }
+}
+
 /* ---------- Мобильді ---------- */
 @media (max-width: 1080px) {
   .grid { grid-template-columns: repeat(3, 1fr); }
